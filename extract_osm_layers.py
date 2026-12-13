@@ -165,7 +165,7 @@ class BrazilOsmUfExtractor(osmium.SimpleHandler):
         self._write_feature(uf, "pois", n.id, props, {"type": "Point", "coordinates": [round(lon, 7), round(lat, 7)]})
 
     def way(self, w):
-        if not w.tags or not w.nodes:
+        if not w.tags or len(w.nodes) < 2:
             return
         tags = w.tags
         hw = tags.get("highway")
@@ -192,7 +192,7 @@ class BrazilOsmUfExtractor(osmium.SimpleHandler):
 
         try:
             geom = json.loads(self.geo.create_linestring(w))
-        except osmium.InvalidLocationError:
+        except (osmium.InvalidLocationError, RuntimeError):
             return
 
         if want_road:
@@ -231,7 +231,7 @@ class BrazilOsmUfExtractor(osmium.SimpleHandler):
             if not uf:
                 return
             geom = json.loads(self.geo.create_multipolygon(a))
-        except osmium.InvalidLocationError:
+        except (osmium.InvalidLocationError, RuntimeError):
             return
 
         osm_id = a.orig_id()
